@@ -1,23 +1,12 @@
-# 🐳 Aplicação Flask com Docker
+# 🐳 Aplicação Flask com Docker e Docker Compose
 
-> Projeto desenvolvido para praticar a criação e execução de uma aplicação Flask dentro de um container Docker.
+> Projeto desenvolvido para praticar virtualização, containerização e integração de serviços utilizando Docker e Docker Compose.
 
 ---
 
 ## 🎯 Objetivo
 
-Este projeto apresenta uma aplicação web simples desenvolvida com **Python e Flask**, preparada para ser executada dentro de um **container Docker**.
-
-A atividade teve como objetivo praticar:
-
-- 💻 Configuração de uma máquina virtual
-- 🐳 Utilização do Docker
-- 📦 Criação de uma imagem Docker
-- 🚀 Execução de um container
-- 🌐 Acesso à aplicação pelo navegador
-- 🔗 Criação de rotas utilizando Flask
-
-Também foi realizada uma expansão da aplicação, com a criação das rotas **`/sobre`** e **`/contato`**, além de melhorias visuais na página inicial.
+Desenvolver uma aplicação web com **Python e Flask**, integrada ao banco de dados **MySQL** e ao servidor **Apache**, utilizando Docker para executar e gerenciar os serviços.
 
 ---
 
@@ -25,306 +14,269 @@ Também foi realizada uma expansão da aplicação, com a criação das rotas **
 
 | Tecnologia | Utilização |
 |---|---|
-| 🐍 **Python** | Linguagem utilizada no projeto |
-| 🌐 **Flask** | Framework para desenvolvimento web |
-| 🐳 **Docker** | Criação e execução do container |
-| 🐧 **Lubuntu** | Sistema operacional da máquina virtual |
-| 📦 **VirtualBox** | Virtualização do sistema |
-| 🔐 **SSH** | Acesso ao terminal da máquina virtual |
-| 🎨 **HTML e CSS** | Estrutura e estilização das páginas |
-
----
-
-## 🏗️ Arquitetura do projeto
-
-    🌐 Navegador
-         |
-         | http://IP_DA_VM:5000
-         ↓
-    ┌──────────────────────┐
-    │   🐳 Docker          │
-    │                      │
-    │   Python 3.14-slim   │
-    │   Flask              │
-    │   Porta 5000         │
-    │                      │
-    └──────────────────────┘
-
-A porta **5000** é utilizada pela aplicação Flask dentro do container.
+| 🐍 Python | Linguagem de programação |
+| 🌐 Flask | Desenvolvimento web |
+| 🐳 Docker | Containerização |
+| ⚙️ Docker Compose | Orquestração dos serviços |
+| 🗄️ MySQL | Banco de dados |
+| 🌍 Apache | Servidor web e proxy reverso |
+| 🐧 Lubuntu | Sistema operacional |
+| 💻 VirtualBox | Máquina virtual |
+| 🔐 SSH | Acesso remoto |
 
 ---
 
 ## 📁 Estrutura do projeto
 
-    flask-app/
-    ├── 📄 app.py
-    ├── 📄 requirements.txt
-    ├── 📄 Dockerfile
-    └── 📄 .dockerignore
-
-### 📄 Função dos arquivos
-
-| Arquivo | Função |
-|---|---|
-| `app.py` | Código da aplicação Flask e suas rotas |
-| `requirements.txt` | Dependências utilizadas pela aplicação |
-| `Dockerfile` | Instruções utilizadas para construir a imagem Docker |
-| `.dockerignore` | Arquivos que não devem ser enviados para o build |
+```text
+projeto-flask/
+├── app.py
+├── compose.yaml
+├── Dockerfile
+├── .env
+├── .gitignore
+├── httpd.conf
+└── requirements.txt
+```
 
 ---
 
-# 🚀 Desenvolvimento do projeto
+# 🚀 Desenvolvimento — Passo a passo
 
 ## 1️⃣ Preparação da máquina virtual
 
-Foi utilizada uma máquina virtual com **Lubuntu** no **VirtualBox**.
+- Criação de uma máquina virtual no VirtualBox com Lubuntu.
+- Configuração da rede no modo Bridge.
+- Instalação do Docker, Docker Compose, Tree e SSH.
 
-A placa de rede foi configurada e também foi utilizado o acesso por **SSH**, permitindo executar comandos diretamente no terminal da máquina virtual.
+Comandos utilizados:
+
+```bash
+sudo apt update
+sudo apt install docker.io docker-compose-v2 tree openssh-server -y
+sudo systemctl enable --now docker
+sudo systemctl enable --now ssh
+```
+
+Para identificar o IP:
+
+```bash
+hostname -I
+```
+
+Acesso remoto:
+
+```bash
+ssh USUARIO@IP_DA_VM
+```
 
 ---
 
 ## 2️⃣ Verificação do Docker
 
-Primeiramente, foi verificada a instalação do Docker utilizando:
+Foram verificadas as versões instaladas:
 
-    docker --version
+```bash
+docker --version
+docker compose version
+```
 
-Também foi executado o container de teste:
+Teste de funcionamento:
 
-    sudo docker run hello-world
-
-A mensagem apresentada confirmou que o Docker estava funcionando corretamente.
+```bash
+sudo docker run hello-world
+```
 
 ---
 
 ## 3️⃣ Criação da aplicação Flask
 
-Foi criada a pasta do projeto:
+Foi criado o diretório do projeto:
 
-    mkdir flask-app
-    cd flask-app
+```bash
+mkdir ~/projeto-flask
+cd ~/projeto-flask
+```
 
-Dentro dela foi criado o arquivo `app.py`, responsável pela aplicação Flask.
-
-A aplicação inicialmente apresentava uma mensagem de teste com os nomes dos integrantes e a turma.
-
-A aplicação foi configurada para utilizar a porta **5000**.
+Em seguida, foi desenvolvido o arquivo `app.py`, contendo a aplicação Flask e sua página inicial.
 
 ---
 
-## 4️⃣ Criação do requirements.txt
+## 4️⃣ Configuração das dependências
 
-Foi criado o arquivo `requirements.txt` para informar as dependências utilizadas pela aplicação.
+Foi criado o arquivo `requirements.txt`:
 
-    Flask
+```txt
+Flask==3.1.2
+mysql-connector-python
+```
 
-Esse arquivo permite que o Docker instale automaticamente o Flask durante a construção da imagem.
+As bibliotecas permitem executar a aplicação e realizar a conexão com o MySQL.
 
 ---
 
 ## 5️⃣ Criação do Dockerfile
 
-O `Dockerfile` define as instruções utilizadas para construir a imagem Docker.
+Foi criado o arquivo `Dockerfile` utilizando a imagem base `python:3.14-slim`.
 
-    FROM python:3.14-slim
+Ele é responsável por configurar o ambiente, instalar as dependências, copiar os arquivos e iniciar a aplicação na porta 5000.
 
-    WORKDIR /app
+---
 
-    COPY requirements.txt .
+## 6️⃣ Construção e execução do container
 
-    RUN pip install --no-cache-dir -r requirements.txt
+Construção da imagem:
 
-    COPY app.py .
+```bash
+sudo docker build -t flask-app .
+```
 
-    EXPOSE 5000
+Execução:
 
-    CMD ["python", "app.py"]
+```bash
+sudo docker run -d -p 5000:5000 --name meu-flask flask-app
+```
 
-### 🔎 Principais instruções
+Teste pelo navegador:
 
-| Instrução | Função |
+```text
+http://IP_DA_VM:5000
+```
+
+---
+
+## 7️⃣ Integração com MySQL
+
+A aplicação foi atualizada com as seguintes rotas:
+
+| Rota | Função |
 |---|---|
-| `FROM` | Define a imagem base utilizada |
-| `WORKDIR` | Define o diretório de trabalho dentro do container |
-| `COPY` | Copia arquivos para dentro da imagem |
-| `RUN` | Executa comandos durante a construção da imagem |
-| `EXPOSE` | Indica a porta utilizada pela aplicação |
-| `CMD` | Define o comando executado ao iniciar o container |
+| `/` | Página inicial |
+| `/sobre` | Informações do projeto |
+| `/contato` | Contato |
+| `/alunos` | Consulta aos alunos cadastrados |
+
+Também foi implementada a conexão com o banco de dados MySQL.
 
 ---
 
-## 6️⃣ Construção da imagem Docker
+## 8️⃣ Configuração do ambiente
 
-A imagem foi construída utilizando o comando:
+Foi criado o arquivo `.env` para armazenar as credenciais do banco de dados.
 
-    sudo docker build -t flask-app .
-
-Depois, a imagem criada foi verificada com:
-
-    sudo docker images
-
-A imagem recebeu o nome:
-
-    flask-app
+O arquivo foi incluído no `.gitignore` para evitar o envio das informações ao GitHub.
 
 ---
 
-## 7️⃣ Criação e execução do container
+## 9️⃣ Configuração do Docker Compose
 
-O container foi executado utilizando:
+Foi criado o arquivo `compose.yaml`, organizando três serviços:
 
-    sudo docker run -d -p 5000:5000 --name flask-container flask-app
+- **db:** executa o MySQL 8.0.
+- **flask:** executa a aplicação Python.
+- **server:** executa o Apache 2.4.
 
-### 🔎 Entendendo o comando
-
-**`-d`**  
-Executa o container em segundo plano.
-
-**`-p 5000:5000`**  
-Faz a ligação entre a porta **5000 da máquina** e a porta **5000 do container**.
-
-**`--name flask-container`**  
-Define o nome do container.
-
-**`flask-app`**  
-Indica a imagem utilizada para criar o container.
-
-Para verificar se o container estava funcionando:
-
-    sudo docker ps
-
-O container recebeu o nome:
-
-    flask-container
+Também foi configurado o volume `mysql_data` para armazenar os dados do banco.
 
 ---
 
-## 8️⃣ Teste da aplicação
+## 🔟 Configuração do Apache
 
-Com o container em execução, foi utilizado o comando:
+Foi criado o arquivo `httpd.conf`, configurando o Apache como proxy reverso.
 
-    curl http://localhost:5000
-
-Também foi utilizado o navegador para acessar a aplicação pela porta **5000**.
+Assim, as requisições recebidas pela porta 80 são encaminhadas para o Flask, utilizando o endereço interno `flask:5000`.
 
 ---
 
-# ✨ Expansão da aplicação - Desafio
+## 1️⃣1️⃣ Inicialização dos serviços
 
-Como parte da expansão da atividade, a aplicação foi modificada para possuir novas páginas e uma apresentação visual mais organizada.
+Para construir as imagens e iniciar os três serviços:
 
-Foram criadas três rotas:
+```bash
+sudo docker compose up -d --build
+```
 
-| Rota | Página |
+Para verificar os containers:
+
+```bash
+sudo docker compose ps
+```
+
+---
+
+## 1️⃣2️⃣ Testes da aplicação
+
+Foram testadas as seguintes páginas pelo navegador:
+
+```text
+http://IP_DA_VM/
+http://IP_DA_VM/sobre
+http://IP_DA_VM/contato
+http://IP_DA_VM/alunos
+```
+
+Os testes verificaram o funcionamento das páginas e a integração entre Flask e MySQL.
+
+---
+
+## 1️⃣3️⃣ Teste de persistência
+
+Para verificar se os dados continuavam armazenados após o encerramento dos serviços:
+
+**1.** Encerramento:
+
+```bash
+sudo docker compose down
+```
+
+**2.** Reinicialização:
+
+```bash
+sudo docker compose up -d
+```
+
+**3.** Verificação:
+
+```bash
+sudo docker compose ps
+```
+
+**4.** Acesso novamente à rota:
+
+```text
+http://IP_DA_VM/alunos
+```
+
+Os registros permaneceram disponíveis graças ao volume `mysql_data`.
+
+---
+
+# 📂 Principais arquivos
+
+| Arquivo | Função |
 |---|---|
-| `/` | 🏠 Página inicial |
-| `/sobre` | 📖 Sobre |
-| `/contato` | 📩 Contato |
-
----
-
-## 🏠 Página inicial
-
-A página inicial recebeu uma apresentação mais organizada e botões para acessar as páginas **Sobre** e **Contato**.
-
-A interface também recebeu melhorias visuais utilizando **HTML e CSS**.
-
----
-
-## 📖 Página Sobre
-
-A rota:
-
-    /sobre
-
-apresenta informações sobre o projeto e as tecnologias utilizadas.
-
----
-
-## 📩 Página Contato
-
-A rota:
-
-    /contato
-
-apresenta informações dos integrantes e possui um espaço destinado ao e-mail.
-
-As páginas receberam estilos próprios utilizando **HTML e CSS**.
-
----
-
-# 🔄 Rebuild da imagem
-
-Depois das alterações realizadas na aplicação, foi necessário reconstruir a imagem Docker:
-
-    sudo docker build -t flask-app .
-
-O **rebuild** foi necessário para que as alterações realizadas no projeto fossem incluídas na nova imagem.
-
----
-
-# ✅ Teste final
-
-Depois da reconstrução da imagem, o container atualizado foi executado novamente e verificado com:
-
-    sudo docker ps
-
-As novas rotas foram testadas pelo navegador:
-
-    http://IP_DA_VM:5000/
-    http://IP_DA_VM:5000/sobre
-    http://IP_DA_VM:5000/contato
-
-Dessa forma, foi possível verificar o funcionamento da aplicação Flask dentro do container Docker.
-
----
-
-# 💻 Comandos principais
-
-    # Verificar a versão do Docker
-    sudo docker --version
-
-    # Executar container de teste
-    sudo docker run hello-world
-
-    # Construir a imagem
-    sudo docker build -t flask-app .
-
-    # Verificar as imagens
-    sudo docker images
-
-    # Executar o container
-    sudo docker run -d -p 5000:5000 --name flask-container flask-app
-
-    # Verificar containers em execução
-    sudo docker ps
-
-    # Testar a aplicação
-    curl http://localhost:5000
+| `app.py` | Aplicação Flask |
+| `requirements.txt` | Dependências |
+| `Dockerfile` | Construção da imagem |
+| `compose.yaml` | Gerenciamento dos serviços |
+| `.env` | Variáveis de ambiente |
+| `httpd.conf` | Configuração do Apache |
+| `.gitignore` | Arquivos ignorados pelo Git |
 
 ---
 
 # 🎯 Resultado final
 
-Ao final da atividade, foi obtida uma **aplicação Flask funcionando dentro de um container Docker**.
+Ao final da atividade, foi desenvolvida uma aplicação integrada utilizando três serviços:
 
-O projeto passou pelas seguintes etapas:
+- 🐍 Flask para executar a aplicação.
+- 🗄️ MySQL para armazenar os dados.
+- 🌍 Apache para receber e encaminhar as requisições.
 
-- ✅ Configuração da máquina virtual
-- ✅ Configuração do acesso por SSH
-- ✅ Instalação e teste do Docker
-- ✅ Criação da aplicação Flask
-- ✅ Criação do `requirements.txt`
-- ✅ Criação do `Dockerfile`
-- ✅ Construção da imagem Docker
-- ✅ Execução do container
-- ✅ Teste da aplicação
-- ✅ Criação das rotas `/sobre` e `/contato`
-- ✅ Melhorias visuais com HTML e CSS
-- ✅ Rebuild da imagem
-- ✅ Testes finais no navegador
+A atividade permitiu compreender a criação de imagens, execução de containers, comunicação entre serviços e persistência de dados com Docker.
 
 ---
+
 
 # 👥 Integrantes
 
